@@ -1,0 +1,87 @@
+import csv
+
+file_name = "nilai_mahasiswa.csv"
+
+def init_file():
+    try:
+        open(file_name, 'r')
+    except FileNotFoundError:
+        with open(file_name, 'w', newline='') as f:
+            csv.writer(f).writerow(["nama", "tugas", "uts", "uas", "rata_rata"])
+
+def tambah_data():
+    print("\nTambah Data")
+    data = [
+        input("Nama: "),
+        float(input("Tugas: ")),
+        float(input("UTS: ")),
+        float(input("UAS: "))
+    ]
+    data.append(round((data[1] + data[2] + data[3]) / 3, 2))
+    
+    with open(file_name, 'a', newline='') as f:
+        csv.writer(f).writerow(data)
+    print("Data ditambahkan!")
+
+def tampilkan_data():
+    print("\nData Mahasiswa")
+    with open(file_name, 'r') as f:
+        rows = list(csv.reader(f))
+        if len(rows) <= 1:
+            print("Tidak ada data")
+            return
+        for i, row in enumerate(rows[1:], 1):
+            print(f"{i}. {row[0]:<15} T:{row[1]:<5} UTS:{row[2]:<5} UAS:{row[3]:<5} Rata:{row[4]}")
+
+def hitung_ulang():
+    print("\nHitung Ulang Rata-rata")
+    with open(file_name, 'r') as f:
+        rows = list(csv.reader(f))
+    
+    for row in rows[1:]:
+        tugas, uts, uas = map(float, row[1:4])
+        row[4] = round((tugas + uts + uas) / 3, 2)
+    
+    with open(file_name, 'w', newline='') as f:
+        csv.writer(f).writerows(rows)
+    print("Rata-rata dihitung ulang!")
+
+def cari_data():
+    print("\nCari Data")
+    keyword = input("Cari nama: ").lower()
+    with open(file_name, 'r') as f:
+        found = [row for row in list(csv.reader(f))[1:] if keyword in row[0].lower()]
+    
+    if found:
+        for row in found:
+            print(f"{row[0]:<15} T:{row[1]:<5} UTS:{row[2]:<5} UAS:{row[3]:<5} Rata:{row[4]}")
+    else:
+        print("Data tidak ditemukan")
+
+def main():
+    init_file()
+    menu = {
+        '1': tambah_data,
+        '2': tampilkan_data,
+        '3': hitung_ulang,
+        '4': cari_data,
+        '5': lambda: print(f"File CSV: {file_name}")
+    }
+    
+    while True:
+        print("\n" + "="*30)
+        print("1. Tambah Data")
+        print("2. Tampilkan Data")
+        print("3. Hitung Rata-rata")
+        print("4. Cari Data")
+        print("5. Info File CSV")
+        print("6. Keluar")
+        
+        pilih = input("Pilih: ")
+        if pilih == '6':
+            print("Program selesai")
+            break
+        menu.get(pilih, lambda: print("Pilihan salah"))()
+
+if __name__ == "__main__":
+    main()
